@@ -1,0 +1,44 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://10.10.#.#:3100/loki/api/v1/push # For LOKI API server endpoint
+  #- url: http://172.31.#.#:3100/loki/api/v1/push # For a Second LOKI server
+
+scrape_configs:
+## SENDING VARLOGS AND SYSLOGS IS NOT RECOMMENDED FOR GRAFANA SHARED SCHEMA
+  # Local machine logs
+#  - job_name: local
+#    static_configs:
+#      - targets:
+#          - localhost # No matter what name you write here, this doesn't go to Grafana
+#        labels:
+#          job: varlog-prod-example-server
+#          host: "PROD|prod-example-server|172.31.#.#"  # Unique identifier for each client (hostname, IP, etc.)
+#          __path__: /var/log/*log
+
+  # Syslog target
+#  - job_name: syslog
+#    syslog:
+#      listen_address: 0.0.0.0:1514 # Make sure you also expose this port on the container
+#      idle_timeout: 60s
+#      label_structured_data: yes
+#      labels:
+#        job: "syslog"
+#    relabel_configs:
+#      - source_labels: ['__syslog_message_hostname']
+#        target_label: 'host'
+
+## SEND CUSTOM LOGS TO GRAFANA LOKI
+  - job_name: PROD | prod-App-Example | 172.31.#.#
+    static_configs:
+      - targets:
+          - localhost  # Target can be any name; it's not used for the log source itself
+        labels:
+          job: PROD| prod-App-Example |172.31.#.#
+          host: "PROD | prod-App-Example | 172.31.#.#"  # Unique identifier for each client (hostname, IP, etc.)
+          __path__: /mnt/custom-logs/App-Example-Log_*.log  # Specify the log file path
